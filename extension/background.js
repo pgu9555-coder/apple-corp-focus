@@ -293,7 +293,7 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
         const tabs=await chrome.tabs.query({});
         const existing=tabs.find(tab=>tab.url?.split('#')[0]===url);
         if(existing){await chrome.tabs.update(existing.id,{active:true});await chrome.windows.update(existing.windowId,{focused:true});}
-        else await chrome.windows.create({url,type:'popup',width:440,height:420,focused:true});
+        else await chrome.tabs.create({url,active:true});
         return controller.snapshot();
       }
       case 'open-camera-setup': {
