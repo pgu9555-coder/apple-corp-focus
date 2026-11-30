@@ -7,8 +7,8 @@
    After calibration it answers READY_BANK and drives the real servo.
 
    Wiring (edit the pin constants if yours differ):
-     D8  servo signal
-     D3  chute exit sensor (FC-51), digital output
+     D3  servo signal
+     D9  chute exit sensor (FC-51), digital output
      I2C LCD on A4 (SDA) / A5 (SCL), only used when USE_LCD is 1
      The servo is powered straight from the 5 V rail with a capacitor across
      it, so there is no power switch (SERVO_ENABLE_PIN = -1). To add a MOSFET
@@ -20,8 +20,8 @@
    ("Focus 24:59", "Break 4:59", "Paused", rewards to collect). The
    extension sends SHOW frames; the board counts between them.
 
-   Status: compiles for arduino:avr:uno (arduino-cli 1.5.1, Servo 1.3.0).
-   Not yet run on real hardware.
+   Status: compiles for arduino:avr:uno (arduino-cli 1.6.0, Servo 1.3.0).
+   Calibrated on the real machine (LOAD_US 1500, RELEASE_US 620); dispenses treats.
 */
 #include <Arduino.h>
 #include <EEPROM.h>
@@ -29,16 +29,16 @@
 #include <string.h>
 
 // ---------------- Configuration ----------------
-const uint8_t  SERVO_PIN        = 8;
+const uint8_t  SERVO_PIN        = 3;     // servo signal is wired to D3
 const int8_t   SERVO_ENABLE_PIN = -1;    // -1 = no power switch (servo wired straight to 5 V)
-const uint8_t  SENSOR_PIN       = 3;     // IR sensor OUT is wired to D3
+const uint8_t  SENSOR_PIN       = 9;     // IR sensor OUT is wired to D9
 const bool     SENSOR_ACTIVE_LOW = true; // true: LOW means a treat blocks the sensor
 const bool     USE_SENSOR       = true;  // false: reply DISPENSED after the motion, unverified
 
 // Servo pulse widths in microseconds. 0 = not calibrated (servo stays still).
 // Find them with the bench commands below, horn disengaged, then type them here.
-const uint16_t LOAD_US          = 0;     // pocket under the magazine
-const uint16_t RELEASE_US       = 0;     // pocket over the outlet (about 120 degrees away)
+const uint16_t LOAD_US          = 1500;   // pocket under the magazine
+const uint16_t RELEASE_US       = 620;    // pocket over the outlet (about 120 degrees away)
 const uint16_t PULSE_MIN_US     = 544;   // hard limits for any commanded pulse (Servo library range)
 const uint16_t PULSE_MAX_US     = 2400;
 

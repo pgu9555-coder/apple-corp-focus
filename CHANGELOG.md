@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Firmware: pins match the soldered board. Servo signal is now D3 and the chute sensor (FC-51) is D9.
+- Firmware: servo calibrated on the real machine: `LOAD_US` 1500 (pocket under the magazine), `RELEASE_US` 620 (pocket over the outlet). The board now starts in live mode and dispenses.
+- **Connect page opens as a normal tab.** Chrome did not show the USB chooser in the small connect window, so it always said "No device chosen". **Connect device** now opens the page in a regular tab.
+
 ## 0.6.5
 
 - **First-run eye-tracking choice.** The first time the popup opens, it asks whether to use eye tracking. **Yes, set up camera** turns eye tracking on and opens camera setup; **No camera / not now** leaves it off. Changing the camera preference in settings also counts as the answer, so the question is never asked again.

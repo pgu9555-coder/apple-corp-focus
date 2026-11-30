@@ -1,5 +1,6 @@
 // Chrome closes the toolbar popup as soon as its USB chooser takes focus,
-// so the first connection is made from this separate window instead.
+// so the first connection is made from this page, opened as a normal tab
+// (Chrome does not show the USB chooser in a small popup-type window).
 const button=document.getElementById('choose'), status=document.getElementById('status');
 
 function show(text,kind='') { status.textContent=text; status.dataset.state=kind; }

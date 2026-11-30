@@ -73,5 +73,5 @@ test('connect page and background action exist',()=>{
   const html=fs.readFileSync(new URL('../extension/connect.html',import.meta.url),'utf8');
   assert.match(html,/id="choose"/);assert.match(html,/src="connect.js"/);
   const bg=fs.readFileSync(new URL('../extension/background.js',import.meta.url),'utf8');
-  assert.match(bg,/case 'open-connect'[\s\S]*?getURL\('connect\.html'\)[\s\S]*?chrome\.windows\.create/);
+  assert.match(bg,/case 'open-connect'[\s\S]*?getURL\('connect\.html'\)[\s\S]*?chrome\.tabs\.create\(\{url,active:true\}\)/);
 });
