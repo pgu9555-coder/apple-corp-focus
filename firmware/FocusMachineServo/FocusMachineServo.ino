@@ -33,7 +33,7 @@ const uint8_t  SERVO_PIN        = 3;     // servo signal is wired to D3
 const int8_t   SERVO_ENABLE_PIN = -1;    // -1 = no power switch (servo wired straight to 5 V)
 const uint8_t  SENSOR_PIN       = 9;     // IR sensor OUT is wired to D9
 const bool     SENSOR_ACTIVE_LOW = true; // true: LOW means a treat blocks the sensor
-const bool     USE_SENSOR       = true;  // false: reply DISPENSED after the motion, unverified
+const bool     USE_SENSOR       = false; // off until the IR OUT wire reaches D9; false: reply DISPENSED after the motion, unverified
 
 // Servo pulse widths in microseconds. 0 = not calibrated (servo stays still).
 // Find them with the bench commands below, horn disengaged, then type them here.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Firmware: `USE_SENSOR` is off for now, because the IR sensor signal does not reach D9 on the current board. Each Collect reports **DISPENSED** right after the servo moves, instead of waiting 10 seconds and reporting "out of treats". Turn it back on once the IR wire is fixed.
+
 ## 0.6.7 — 2026-11-29
 
 - **Full-screen "Still Life" warning.** When you open a blocked site or look away, the warning now fills the screen: a framed apple painting, a huge 10-second countdown, and one line saying what to do ("Leave youtube.com" or "Look back at the screen"). A **Leave this site** button sends the blocked tab to a new tab page. Paused, camera and session-ended notices use the same screen.
