@@ -44,7 +44,7 @@ export class WarningWindow {
       this.key=key;
       return;
     }
-    await this.api.windows.create({url:url.href,type:'popup',focused:true,width:440,height:330});
+    await this.api.windows.create({url:url.href,type:'popup',focused:true,state:'fullscreen'});
     this.key=key;
   }
 }
