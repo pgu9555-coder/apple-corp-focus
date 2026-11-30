@@ -50,6 +50,7 @@ const uint16_t ARM_TIMEOUT_MS   = 1000;
 const uint8_t  FILTER_MS        = 3;     // ignore sensor changes shorter than this
 const uint16_t JAM_MS           = 300;   // continuously blocked this long = jam
 const uint16_t RELEASE_DWELL_MS = 10000; // wait up to 10 s at the outlet for the IR beam to break;
+const uint16_t NO_SENSOR_DWELL_MS = 1500; // with USE_SENSOR false: time at the outlet for the treat to drop
                                          // no break in time = the machine is out of treats
 
 #define USE_LCD 1                        // 1 = 16x2 I2C LCD shows the focus/break timer (needs the
@@ -229,7 +230,7 @@ char dispenseOnce() {
   const unsigned long start = millis();
   bool watching = false;
   while (millis() - start < (unsigned long)TRAVEL_MS + RELEASE_DWELL_MS) {
-    if (!USE_SENSOR) continue;
+    if (!USE_SENSOR) { if (millis() - start >= (unsigned long)TRAVEL_MS + NO_SENSOR_DWELL_MS) break; continue; }
     if (millis() - start < TRAVEL_MS) continue;         // ignore the disc moving past the sensor
     if (!watching) { resetFilter(); watching = true; }
     if (sensorBlocked()) {
@@ -244,7 +245,7 @@ char dispenseOnce() {
   servo.writeMicroseconds(LOAD_US);                   // return stroke
   delay(TRAVEL_MS);
   servoStop();
-  if (!USE_SENSOR) { status("Done (no sensor)", ""); return R_DISPENSED; }
+  if (!USE_SENSOR) { status("Enjoy your treat", ""); return R_DISPENSED; }
   if (passage) { status("Enjoy your treat", ""); return R_DISPENSED; }
   status("No treats left", "Please refill");          // nothing broke the beam within 10 s
   overlayUntil = millis() + 10000;                    // keep this message up longer

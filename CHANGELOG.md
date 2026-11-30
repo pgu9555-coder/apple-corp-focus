@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Firmware: `USE_SENSOR` is off for now, because the IR sensor signal does not reach D9 on the current board. Each Collect reports **DISPENSED** right after the servo moves, instead of waiting 10 seconds and reporting "out of treats". Turn it back on once the IR wire is fixed.
+- Firmware: with the sensor off, the servo waits 1.5 s at the outlet instead of 10 s, so Collect confirms in about 3 seconds. The LCD says "Enjoy your treat" instead of "Done (no sensor)".
 
 ## 0.6.7 — 2026-11-29
 
