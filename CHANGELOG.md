@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.6 — 2026-11-29
 
 - Firmware: pins match the soldered board. Servo signal is now D3 and the chute sensor (FC-51) is D9.
 - Firmware: servo calibrated on the real machine: `LOAD_US` 1500 (pocket under the magazine), `RELEASE_US` 620 (pocket over the outlet). The board now starts in live mode and dispenses.
