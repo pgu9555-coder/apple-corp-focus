@@ -4,6 +4,12 @@
 
 # Apple Corp Focus Machine v0.6.7
 
+[![Tests](https://github.com/pgu9555-coder/apple-corp-focus/actions/workflows/ci.yml/badge.svg)](https://github.com/pgu9555-coder/apple-corp-focus/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/pgu9555-coder/apple-corp-focus?color=2E6B40)](https://github.com/pgu9555-coder/apple-corp-focus/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2E6B40)](LICENSE)
+![Chrome extension](https://img.shields.io/badge/Chrome-Manifest%20V3-1B3A30?logo=googlechrome&logoColor=white)
+![Arduino Uno](https://img.shields.io/badge/Arduino-Uno-1B3A30?logo=arduino&logoColor=white)
+
 **Stay on task. Earn the treat.**
 
 Apple Corp Focus Machine is a study tool in two parts that work as one product: a Chrome extension that keeps you focused and a desk-top dispenser that hands you a real treat when you have earned it. The extension decides when a treat is earned. The machine only delivers it.
@@ -72,17 +78,25 @@ Apple Corp Focus Machine is a study tool in two parts that work as one product: 
 - [How it works](#how-it-works)
 - [Repository layout](#repository-layout)
 - [Hardware](#hardware)
+- [Build your own](#build-your-own)
 - [Firmware](#firmware)
 - [Chrome extension](#chrome-extension)
 - [USB serial protocol](#usb-serial-protocol)
 - [Testing and current status](#testing-and-current-status)
+- [FAQ](#faq)
 - [Development and releases](#development-and-releases)
+- [Acknowledgements](#acknowledgements)
 
 ## How it works
 
 <p align="center">
   <img src="docs/images/system-design.png" alt="System design: the Chrome extension on the laptop sends HELLO, SHOW and CLAIM frames over USB serial to the Arduino Uno, which drives the servo and rotor, reads the IR sensor on the chute and updates the LCD" width="100%">
 </p>
+
+<p align="center">
+  <img src="docs/images/rotor-drop-simulation.gif" alt="Animated simulation: seen from above, the rotor turns the pocket with one wrapped candy from under the magazine to the outlet; seen from the side, the candy falls down the chute past the IR sensor into the tray" width="640">
+</p>
+<p align="center"><em>Design simulation of one dispense: the rotor carries one candy to the outlet (left) and it falls down the chute past the IR sensor (right)</em></p>
 
 One reward from start to finish:
 
@@ -101,6 +115,8 @@ One reward from start to finish:
 | `firmware/FocusMachineServo/` | Uno firmware for the dispenser: servo, IR sensor, LCD, claim memory. Its [README](firmware/FocusMachineServo/README.md) covers calibration and bench commands. |
 | `firmware/FocusMachineBankTest/` | LED-only sketch that speaks the same protocol, for testing without the mechanism |
 | `firmware/mac-upload.sh` | Installs `arduino-cli` and the libraries, then compiles and uploads from macOS |
+| `hardware/cad/print-parts/` | The 11 printable parts as STL files. GitHub shows each one as an interactive 3D model. |
+| `hardware/cad/` | Editable FreeCAD assembly (`Study_Dispenser_C3.FCStd`) and a STEP export for other CAD tools |
 | `tests/` | Automated tests with simulated clocks, browser APIs and serial port |
 | `docs/images/` | Photos, CAD renders and the circuit diagram used in this README |
 
@@ -162,7 +178,58 @@ The parts were modeled in FreeCAD and 3D-printed. The USB cable enters at the re
 | 5V | Servo, sensor and LCD power via the breadboard rail | Capacitor near the servo smooths its start-up current |
 | GND | All grounds joined on the breadboard rail | |
 
-In the diagram, the laptop powers the Uno over USB and the Uno's 5V pin feeds the breadboard rail. Power the servo from 4.8–6 V; never connect a 9 V battery straight to it. The diagram was drawn in Tinkercad, which has no FC-51 part, so the IR sensor appears as a generic three-pin component.
+In the diagram, the laptop powers the Uno over USB and the Uno's 5V pin feeds the breadboard rail. Power the servo from 4.8–6 V; never connect a 9 V battery straight to it. The DS3225MG's published stall current is about 2.1 A at 5 V, more than a laptop USB port can supply, so for a sturdier build give the servo its own regulated 5 V supply (the CAD reference uses 5 V, 4 A) and join its ground to the Uno's. The diagram was drawn in Tinkercad, which has no FC-51 part, so the IR sensor appears as a generic three-pin component.
+
+## Build your own
+
+The finished machine is 154 × 142.8 × 252.8 mm with the tray stowed (176 mm deep with it pulled out). It holds up to 12 wrapped candies laid flat, each at most 22 × 22 × 11 mm and at least 9 mm thick.
+
+### 1. Print the parts
+
+Print the 11 STL files in [`hardware/cad/print-parts`](hardware/cad/print-parts). Click any file on GitHub to rotate it in 3D.
+
+| File | Size (mm) | Print orientation |
+|---|---|---|
+| [`01_Compact_body.stl`](hardware/cad/print-parts/01_Compact_body.stl) | 154 × 141 × 121.8 | As modeled |
+| [`02_Mechanism_floor_and_guide.stl`](hardware/cad/print-parts/02_Mechanism_floor_and_guide.stl) | 147 × 134.1 × 16.8 | As modeled |
+| [`03_Rotor_with_lift_ramp.stl`](hardware/cad/print-parts/03_Rotor_with_lift_ramp.stl) | 120 × 120 × 19.7 | Top face down; ramp and journal up |
+| [`04_Compact_separator_roof.stl`](hardware/cad/print-parts/04_Compact_separator_roof.stl) | 154 × 141 × 6 | As modeled |
+| [`05_Display_surround.stl`](hardware/cad/print-parts/05_Display_surround.stl) | 86 × 42 × 1.6 | Front face on the bed |
+| [`06_Slim_magazine.stl`](hardware/cad/print-parts/06_Slim_magazine.stl) | 58 × 58 × 120 | As modeled |
+| [`07_Twist_lock_cap.stl`](hardware/cad/print-parts/07_Twist_lock_cap.stl) | 50 × 50 × 10.5 | Top face down |
+| [`08_DS3225MG_servo_cradle.stl`](hardware/cad/print-parts/08_DS3225MG_servo_cradle.stl) | 74 × 61 × 33.8 | As modeled |
+| [`09_Gravity_chute.stl`](hardware/cad/print-parts/09_Gravity_chute.stl) | 86.2 × 67.1 × 107.1 | On its side; support under the mounting flange |
+| [`10_Sliding_collection_tray.stl`](hardware/cad/print-parts/10_Sliding_collection_tray.stl) | 54 × 50 × 14 | As modeled |
+| [`11_ElectroCookie_board_tray.stl`](hardware/cad/print-parts/11_ElectroCookie_board_tray.stl) | 90 × 97 × 8 | As modeled |
+
+To change the design, open [`Study_Dispenser_C3.FCStd`](hardware/cad/Study_Dispenser_C3.FCStd) in FreeCAD, or [`Study_Dispenser_C3_assembly.step`](hardware/cad/Study_Dispenser_C3_assembly.step) in another CAD tool.
+
+### 2. Gather the parts
+
+The electronics are in the [bill of materials](#bill-of-materials). You also need:
+
+- M3 screws: 4 × M3×8 flat-head (board tray), 2 × M3×12 countersunk (servo cradle), 4 × M3×10 countersunk with nuts (chute), 4 × M3×30 low-profile (roof and deck stack), 4 × M3×8 with washers (magazine)
+- 1 × M2.5×6 pan-head screw for the FC-51 sensor, and M2 screws if your servo horn takes them
+- 1 PTFE washer, 48 mm OD × 38 mm ID × 0.3 mm, under the rotor
+- 1 clear PET strip, 10 × 86 × 1 mm, for the magazine viewing slot
+- 2 narrow cable ties for the protoboard; optional 5 × 2 mm magnets to hold the tray shut, and rubber feet
+
+### 3. Assemble
+
+1. Fit the Uno in the body with its USB socket facing the rear opening. Mount the LCD and its I2C backpack at the front behind the display surround.
+2. Screw the board tray above the Uno and strap the ElectroCookie protoboard to it with the two cable ties.
+3. Lay the PTFE washer on the mechanism floor, drop the rotor in from above, and attach the servo horn to the bottom of the rotor journal.
+4. Screw the servo into its cradle, fix the cradle under the floor, and line the spline up with the rotor before tightening.
+5. Mount the FC-51 on the chute's sensor shelf with both LEDs facing across the chute, then screw the chute in. Route wires outside the chute, away from the horn.
+6. Stack the separator roof and magazine, fit the twist-lock cap, and slide in the tray.
+
+### 4. Wire, flash and calibrate
+
+1. Wire the parts as in the [wiring table](#wiring): servo signal to D3, IR sensor output to D9, LCD to A4/A5.
+2. Upload the [firmware](#firmware).
+3. With the mechanism empty, find the servo's loading and outlet positions with the bench commands and write them into `LOAD_US` and `RELEASE_US`. The [firmware README](firmware/FocusMachineServo/README.md#calibrate-the-two-servo-positions) walks through it.
+4. Tune the IR sensor: with an empty chute, the `i` command must print `IR=clear`. Turn the trimmer on the FC-51 until your least reflective wrapper reads `IR=blocked` near, in the middle of, and far across the chute, then clears when you pull it out. Check every wrapper colour under normal room light.
+5. Load one treat, connect the extension and press **Collect**. Try a stack only after single treats drop cleanly.
 
 ## Firmware
 
@@ -306,8 +373,75 @@ As of 2026-12-02, every part works on the assembled machine:
 
 Next step: run longer drop trials that compare the number of treats in the tray with each sensor event across wrapper types, stack sizes and lighting.
 
+## FAQ
+
+<details>
+<summary><b>How much does it cost to build?</b></summary>
+
+About $64 in parts, or $59 without the rubber feet. See the [bill of materials](#bill-of-materials).
+
+</details>
+
+<details>
+<summary><b>Which browsers does it work in?</b></summary>
+
+Desktop Chrome. The extension uses Manifest V3 and the Web Serial API to talk to the Arduino. Other browsers have not been tested.
+
+</details>
+
+<details>
+<summary><b>Can I use the extension without the machine?</b></summary>
+
+Yes. Timers, blocked sites, the look-away check and the reward bank all work on their own. Rewards stay banked until you connect a device and press **Collect**. To require the machine, turn on **Require device before starting focus** in Settings.
+
+</details>
+
+<details>
+<summary><b>What candy fits?</b></summary>
+
+Wrapped pieces laid flat, up to 22 × 22 × 11 mm and at least 9 mm thick. The magazine holds 12.
+
+</details>
+
+<details>
+<summary><b>Can a glitch give me two treats?</b></summary>
+
+No. Every claim has a unique ID that the Uno saves before the servo moves. A repeated or interrupted claim returns the saved result and never turns the servo again.
+
+</details>
+
+<details>
+<summary><b>What happens when it runs out?</b></summary>
+
+The IR sensor sees nothing fall within 10 seconds, the Uno replies `NO_PASSAGE`, and the LCD asks you to refill. The reward stays unconfirmed in the extension.
+
+</details>
+
+<details>
+<summary><b>Does the camera record me?</b></summary>
+
+No. The face model runs inside Chrome on your computer. Frames are never saved or uploaded, and the check is off unless you turn it on.
+
+</details>
+
+<details>
+<summary><b>Do I need a Mac to flash the firmware?</b></summary>
+
+No. `mac-upload.sh` is a shortcut for macOS. On Windows or Linux, open the sketch in Arduino IDE 2 and upload it.
+
+</details>
+
 ## Development and releases
 
 Pushes and pull requests run the test suite on GitHub Actions. Maintainers publish a release by updating the version and pushing its matching `v` tag, for example `v0.6.7`; the release workflow tests again, checks the manifest version, and attaches an installable ZIP containing the extension and the Arduino firmware. Ordinary pushes do not create releases. See [`CHANGELOG.md`](CHANGELOG.md) for version history.
 
-Built by Apple Corps for NYU EG-UY 1004. Released under the MIT License; see [`PRIVACY.md`](PRIVACY.md) for local data handling.
+## Acknowledgements
+
+- [MediaPipe](https://github.com/google-ai-edge/mediapipe) Tasks Vision and the Face Landmarker model by Google (Apache License 2.0), bundled for the look-away check
+- [LiquidCrystal I2C](https://github.com/johnrickman/LiquidCrystal_I2C) by Frank de Brabander, and the Arduino [Servo](https://github.com/arduino-libraries/Servo) library
+- [FreeCAD](https://www.freecad.org/) for the enclosure and mechanism, and [Tinkercad](https://www.tinkercad.com/) for the circuit diagram
+- NYU Tandon EG-UY 1004, where Apple Corps designed and built the machine
+
+## License
+
+Released under the [MIT License](LICENSE). See [`PRIVACY.md`](PRIVACY.md) for how the extension handles data on your computer.
