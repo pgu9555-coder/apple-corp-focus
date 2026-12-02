@@ -1,22 +1,69 @@
+<p align="center">
+  <img src="docs/images/product-hero.png" alt="Apple Corp Focus Machine: the Chrome extension popup next to the treat dispenser prototype, joined by a USB cable" width="100%">
+</p>
+
 # Apple Corp Focus Machine v0.6.7
 
-A study-focus system in two halves that work together:
+**Stay on task. Earn the treat.**
 
-- **Software:** a Chrome extension that runs focus sessions, checks for blocked websites (and, optionally, whether you are looking at the screen), and banks one reward each time you complete a focus interval.
-- **Hardware:** an Arduino Uno treat dispenser. When you click **Collect**, the extension sends one claim over USB. The Uno turns a servo-driven rotor to drop one treat into the tray and shows the timer on a 16×2 LCD.
+Apple Corp Focus Machine is a study tool in two parts that work as one product: a Chrome extension that keeps you focused and a desk-top dispenser that hands you a real treat when you have earned it. The extension decides when a treat is earned. The machine only delivers it.
 
-The extension decides when a treat is earned. The machine only delivers it.
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 💻 The extension
+
+- **Focus timer** with 25/5, 50/10 or your own focus and break lengths
+- **Blocked-site check.** Opening a distracting site starts a 10-second warning and freezes focus time.
+- **Look-away check (optional).** The camera checks, on your own computer, that you are facing the screen. Nothing is saved or uploaded.
+- **Reward bank.** Every completed focus interval adds one reward.
+- **Collect** sends one reward to the machine over USB.
+
+</td>
+<td width="50%" valign="top">
+
+### 🍬 The machine
+
+- **One treat per claim.** A servo turns a one-pocket rotor under the candy magazine.
+- **Drop check.** An IR sensor watches the chute for the falling treat.
+- **Front display.** A 16×2 LCD mirrors the timer and the rewards waiting.
+- **Pull-out tray** and a twist-lock refill cap
+- **Safe by design.** Each claim ID is stored before the servo moves, so a repeated claim never drops a second treat.
+
+</td>
+</tr>
+</table>
+
+> **Prototype status:** the servo dispenses on the current build. The IR drop check and the LCD are designed and coded but waiting on hardware fixes; see [hardware status](#hardware-status).
+
+## See it in action
+
+<p align="center">
+  <img src="docs/images/popup-ready.png" alt="Extension popup ready to start a 25-minute focus session" width="30%">
+  &nbsp;
+  <img src="docs/images/popup-focus.png" alt="Extension popup during a focus session with rewards ready to collect" width="30%">
+  &nbsp;
+  <img src="docs/images/popup-warning.png" alt="Ten-second warning after opening a blocked site" width="30%">
+</p>
+<p align="center"><em>Set up a session · focus and collect · leave a blocked site before the countdown ends</em></p>
 
 <p align="center">
   <img src="docs/images/prototype-photo.jpg" alt="Photograph of the assembled dispenser with its candy magazine, LCD and collection tray" height="320">
   &nbsp;&nbsp;
   <img src="docs/images/cad-isometric.jpg" alt="Isometric CAD model of the dispenser with the tray extended" height="320">
 </p>
-<p align="center"><em>The assembled prototype (left) and its CAD model (right).</em></p>
+<p align="center"><em>The assembled prototype (left) and its CAD model (right)</em></p>
+
+## Quick start
+
+1. **Install the extension.** Download the ZIP from the [latest release](https://github.com/pgu9555-coder/apple-corp-focus/releases/latest) and load its `extension` folder in `chrome://extensions` with **Load unpacked** ([details](#install-from-a-release)).
+2. **Flash the machine.** Plug the Uno in by USB and run `./firmware/mac-upload.sh`, or upload the sketch with Arduino IDE 2 ([details](#firmware)).
+3. **Focus and collect.** Click **Connect device** in the popup, start a focus session, and press **Collect** when a reward is ready.
 
 ## Contents
 
-- [How the system works](#how-the-system-works)
+- [How it works](#how-it-works)
 - [Repository layout](#repository-layout)
 - [Hardware](#hardware)
 - [Firmware](#firmware)
@@ -25,25 +72,11 @@ The extension decides when a treat is earned. The machine only delivers it.
 - [Testing and current status](#testing-and-current-status)
 - [Development and releases](#development-and-releases)
 
-## How the system works
+## How it works
 
-```mermaid
-flowchart LR
-    subgraph Laptop["Laptop · Chrome"]
-        EXT["Focus Machine extension<br/>timer · blocked sites · camera check<br/>reward bank"]
-    end
-    subgraph Machine["Treat dispenser"]
-        UNO["Arduino Uno<br/>FocusMachineServo.ino"]
-        SERVO["Servo on D3<br/>turns the metering rotor"]
-        IR["FC-51 IR sensor on D9<br/>sees the treat in the chute"]
-        LCD["16×2 I2C LCD on A4/A5<br/>mirrors the timer"]
-    end
-    EXT -- "USB serial, 115200 baud<br/>HELLO · SHOW · CLAIM" --> UNO
-    UNO -- "ACK / ERR replies" --> EXT
-    UNO --> SERVO
-    IR --> UNO
-    UNO --> LCD
-```
+<p align="center">
+  <img src="docs/images/system-design.png" alt="System design: the Chrome extension on the laptop sends HELLO, SHOW and CLAIM frames over USB serial to the Arduino Uno, which drives the servo and rotor, reads the IR sensor on the chute and updates the LCD" width="100%">
+</p>
 
 One reward from start to finish:
 
