@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/product-hero.png" alt="Apple Corp Focus Machine: the Chrome extension popup next to the treat dispenser prototype, joined by a USB cable" width="100%">
+  <img src="docs/images/product-hero.png" alt="Apple Corp Focus Machine: the Chrome extension popup next to the treat dispenser, joined by a USB cable" width="100%">
 </p>
 
 # Apple Corp Focus Machine v0.6.7
@@ -35,25 +35,31 @@ Apple Corp Focus Machine is a study tool in two parts that work as one product: 
 </tr>
 </table>
 
-> **Prototype status:** the servo dispenses on the current build. The IR drop check and the LCD are designed and coded but waiting on hardware fixes; see [hardware status](#hardware-status).
 
 ## See it in action
 
 <p align="center">
-  <img src="docs/images/popup-ready.png" alt="Extension popup ready to start a 25-minute focus session" width="30%">
+  <img src="docs/images/popup-ready.png" alt="Extension popup ready to start a 25-minute focus session" height="420">
   &nbsp;
-  <img src="docs/images/popup-focus.png" alt="Extension popup during a focus session with rewards ready to collect" width="30%">
-  &nbsp;
-  <img src="docs/images/popup-warning.png" alt="Ten-second warning after opening a blocked site" width="30%">
+  <img src="docs/images/popup-focus.png" alt="Extension popup during a focus session with rewards ready to collect" height="420">
 </p>
-<p align="center"><em>Set up a session · focus and collect · leave a blocked site before the countdown ends</em></p>
+<p align="center"><em>Set up a session · focus and collect</em></p>
+
+<p align="center">
+  <img src="docs/images/popup-warning.png" alt="Full-screen ten-second warning after opening youtube.com, with a Leave this site button" width="80%">
+</p>
+<p align="center"><em>Open a blocked site and a full-screen ten-second warning appears. Focus time is frozen until you leave.</em></p>
+
+<p align="center">
+  <img src="docs/images/look-away-check.png" alt="Look-away check: calibrate the camera once; looking away starts a ten-second Look back at the screen warning and freezes focus time; looking back resumes, staying away pauses the session. The face model runs on the computer and frames are never saved or uploaded." width="100%">
+</p>
 
 <p align="center">
   <img src="docs/images/prototype-photo.jpg" alt="Photograph of the assembled dispenser with its candy magazine, LCD and collection tray" height="320">
   &nbsp;&nbsp;
   <img src="docs/images/cad-isometric.jpg" alt="Isometric CAD model of the dispenser with the tray extended" height="320">
 </p>
-<p align="center"><em>The assembled prototype (left) and its CAD model (right)</em></p>
+<p align="center"><em>The assembled machine (left) and its CAD model (right)</em></p>
 
 ## Quick start
 
@@ -182,7 +188,7 @@ Disconnect the device in the extension before uploading, and close the Serial Mo
 |---|---|---|
 | `SERVO_PIN` / `SENSOR_PIN` | `3` / `9` | Match the wiring table above |
 | `LOAD_US` / `RELEASE_US` | `1500` / `620` | Servo pulse widths for the loading and outlet positions, calibrated on the real machine. While either is `0`, the servo never moves and claims only flash the LED (test mode). |
-| `USE_SENSOR` | `false` | When `true`, the Uno waits up to 10 s for the IR beam to break before replying. When `false`, it replies `DISPENSED` after the motion without checking. See [current status](#hardware-status). |
+| `USE_SENSOR` | `true` | The Uno waits up to 10 s for the IR beam to break and replies `DISPENSED` only after it sees the treat. Set it to `false` to skip the check and reply right after the motion. |
 | `SENSOR_ACTIVE_LOW` | `true` | Flip if your sensor module reads the other way |
 | `USE_LCD` | `1` | Set to `0` when no LCD is connected |
 
@@ -278,7 +284,7 @@ On 2026-12-02, `npm test` passed **150 tests** and the acceptance script passed 
 
 ### Bench measurements
 
-Measured on the breadboard prototype:
+Measured on the breadboard during development:
 
 | Measurement | Result |
 |---|---|
@@ -289,15 +295,16 @@ Measured on the breadboard prototype:
 
 ### Hardware status
 
-As of 2026-11-29:
+As of 2026-12-02, every part works on the assembled machine:
 
 | Part | Status |
 |---|---|
-| Servo | Responds after resoldering. Calibrated at `LOAD_US` 1500 and `RELEASE_US` 620. |
-| IR sensor | The Uno does not register the sensor output on D9, so `USE_SENSOR` is `false` and drops are not confirmed by the sensor. Set it back to `true` once the signal wire is fixed. |
-| LCD | Shorted (about 0.1 Ω between VCC and GND) and removed. A replacement is pending; until then the laptop shows the timer. |
+| Servo | Calibrated at `LOAD_US` 1500 and `RELEASE_US` 620; turns the rotor for each claim |
+| IR sensor | Reads on D9; `USE_SENSOR` is `true`, so every drop is confirmed before the Uno replies `DISPENSED` |
+| LCD | Replacement fitted; mirrors the focus and break timer and the rewards waiting |
+| Camera check | Calibrates and detects looking away on a MacBook Air camera |
 
-Next hardware steps: fit the replacement LCD, trace the IR signal to D9, then run drop trials that compare the number of treats in the tray with each sensor event across wrapper types, stack sizes and lighting.
+Next step: run longer drop trials that compare the number of treats in the tray with each sensor event across wrapper types, stack sizes and lighting.
 
 ## Development and releases
 
